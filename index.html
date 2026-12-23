@@ -68,6 +68,14 @@ function texture(base,tip,vein){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 const mat=(o)=>new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,roughness:.6,...o});
+/* soft studio reflections for the wrap and bow */
+const studio=document.createElement('canvas'); studio.width=512; studio.height=256;
+const sx=studio.getContext('2d'), sg=sx.createLinearGradient(0,0,0,256);
+sg.addColorStop(0,'#fff6f4'); sg.addColorStop(.5,'#8a5a66'); sg.addColorStop(1,'#1c0a10');
+sx.fillStyle=sg; sx.fillRect(0,0,512,256);
+sx.fillStyle='#ffffff'; for(const x of [60,230,400]) sx.fillRect(x,40,28,110);
+const studioTex=new THREE.CanvasTexture(studio); studioTex.mapping=THREE.EquirectangularReflectionMapping;
+const envMap=new THREE.PMREMGenerator(renderer).fromEquirectangular(studioTex).texture;
 const petalMat=(a,b)=>{const t=texture(a,b,'rgba(150,20,70,.16)');return mat({map:t,bumpMap:t,bumpScale:.6,sheen:.6,sheenColor:0xffc4da,emissive:0x2a0510})};
 const roseMats=[petalMat('#9c1f4c','#f48bb0'),petalMat('#b83a66','#ffb7cf'),petalMat('#8d1742','#e9668f')];
 const lotusMat=petalMat('#fff0ea','#f36fa6');
@@ -160,7 +168,7 @@ function paper(color,scale,lift,arc){
     p.setXYZ(i,Math.sin(a)*r,-1.1+v*(top+1.1),Math.cos(a)*r*.85);
   }
   g.computeVertexNormals();
-  mesh(g,mat({color,roughness:.4,sheen:.8,sheenColor:0xdca6ac,clearcoat:.3}),bouquet);
+  mesh(g,mat({envMap,envMapIntensity:.9,color,roughness:1,metalness:0,specularIntensity:0,sheen:0,clearcoat:0}),bouquet);
 }
 paper(0xb87880,.93,.22,6.6);
 paper(0x9e5662,1,0,6.45);
@@ -170,10 +178,10 @@ for(let i=0;i<sp.count;i++){
   sp.setXYZ(i,x*k,y,z*k);
 }
 skirt.computeVertexNormals();
-mesh(skirt,mat({color:0x9e5662,roughness:.4,clearcoat:.4,sheen:.8,sheenColor:0xdca6ac}),bouquet).position.y=-1.5;
+mesh(skirt,mat({envMap,envMapIntensity:.9,color:0x9e5662,roughness:1,metalness:0,specularIntensity:0,clearcoat:0,sheen:0}),bouquet).position.y=-1.5;
 
 /* ---------- satin ribbon ---------- */
-const satin=mat({color:0xf3e2bd,roughness:.24,metalness:.15,sheen:1,sheenColor:0xfff4da,emissive:0x1a150a});
+const satin=mat({envMap,envMapIntensity:1.4,color:0xc98d95,roughness:.24,metalness:.35,clearcoat:1,clearcoatRoughness:.12,specularIntensity:1,sheen:0,emissive:0x1a0a0c});
 mesh(new THREE.CylinderGeometry(.265,.265,.2,48,1,true),satin,bouquet).position.y=-1.08;
 function ribbon(pts,w,closed=false){
   const c=new THREE.CatmullRomCurve3(pts.map(a=>V(...a)),closed), g=new THREE.PlaneGeometry(1,1,60,4), p=g.attributes.position;
