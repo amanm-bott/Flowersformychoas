@@ -14,7 +14,7 @@ button{font:italic 500 18px 'Cormorant Garamond',Georgia,serif;color:#ffdce8;bac
 button:hover,button:focus-visible{background:#6d1f3c;box-shadow:0 0 22px #ff6f9f66;outline:none}
 #msg{position:fixed;top:calc(24px + env(safe-area-inset-top));left:20px;right:20px;text-align:center;color:#ffd5e4;font-size:clamp(22px,4vw,34px);text-shadow:0 0 18px #ff5c93;opacity:0;transition:opacity .8s;pointer-events:none}
 #msg.show{opacity:1}
-#name{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;font:900 min(15vw,18vh) 'Playfair Display',Georgia,serif;color:#ffe3ee;opacity:.95;text-shadow:0 0 18px #ff5c93,0 0 50px #ff2f77,0 6px 24px #000}
+#name{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;font:900 min(10vw,7vh) 'Playfair Display',Georgia,serif;color:#ffe3ee;opacity:.95;text-shadow:0 0 18px #ff5c93,0 0 50px #ff2f77,0 6px 24px #000}
 canvas{position:relative;z-index:1}
 nav,#msg{z-index:2}
 #name{inset:auto 0;transform:translateY(-50%)}
@@ -22,7 +22,7 @@ footer{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(12px + env(safe
 </style>
 </head>
 <body>
-<h1 id="name">CHARU 🐻‍❄️</h1>
+<h1 id="name">BACCHA 🤌</h1>
 <div id="msg" aria-live="polite"></div>
 <footer>Made with Love 🎀 by your kuttraa, Kalvu (Aman)</footer>
 <nav>
@@ -160,20 +160,20 @@ function paper(color,scale,lift,arc){
     p.setXYZ(i,Math.sin(a)*r,-1.1+v*(top+1.1),Math.cos(a)*r*.85);
   }
   g.computeVertexNormals();
-  mesh(g,mat({color,roughness:.45,sheen:1,sheenColor:0xffd0e0,clearcoat:.2}),bouquet);
+  mesh(g,mat({color,roughness:.4,sheen:.8,sheenColor:0xdca6ac,clearcoat:.3}),bouquet);
 }
-paper(0xf7c9d8,.93,.22,6.6);
-paper(0xc9547c,1,0,6.45);
+paper(0xb87880,.93,.22,6.6);
+paper(0x9e5662,1,0,6.45);
 const skirt=new THREE.CylinderGeometry(.23,.6,.85,80,8,true), sp=skirt.attributes.position;
 for(let i=0;i<sp.count;i++){
   const x=sp.getX(i), y=sp.getY(i), z=sp.getZ(i), k=1+Math.sin(Math.atan2(x,z)*12)*.13*(.45-y);
   sp.setXYZ(i,x*k,y,z*k);
 }
 skirt.computeVertexNormals();
-mesh(skirt,mat({color:0xc9547c,sheen:1,sheenColor:0xffd0e0}),bouquet).position.y=-1.5;
+mesh(skirt,mat({color:0x9e5662,roughness:.4,clearcoat:.4,sheen:.8,sheenColor:0xdca6ac}),bouquet).position.y=-1.5;
 
 /* ---------- satin ribbon ---------- */
-const satin=mat({color:0xff6f9d,roughness:.24,metalness:.35,sheen:1,sheenColor:0xffffff,emissive:0x2b0612});
+const satin=mat({color:0xf3e2bd,roughness:.24,metalness:.15,sheen:1,sheenColor:0xfff4da,emissive:0x1a150a});
 mesh(new THREE.CylinderGeometry(.265,.265,.2,48,1,true),satin,bouquet).position.y=-1.08;
 function ribbon(pts,w,closed=false){
   const c=new THREE.CatmullRomCurve3(pts.map(a=>V(...a)),closed), g=new THREE.PlaneGeometry(1,1,60,4), p=g.attributes.position;
@@ -195,11 +195,6 @@ const dg=dot.getContext('2d'), rg=dg.createRadialGradient(32,32,0,32,32,32);
 rg.addColorStop(0,'#fff'); rg.addColorStop(.25,'rgba(255,150,190,.8)'); rg.addColorStop(1,'rgba(255,80,140,0)');
 dg.fillStyle=rg; dg.fillRect(0,0,64,64);
 const glowTex=new THREE.CanvasTexture(dot);
-const N=220, pos=new Float32Array(N*3);
-for(let i=0;i<N;i++) pos.set([rnd(-4,4),rnd(-3,4),rnd(-3,2)],i*3);
-const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-const sparks=new THREE.Points(pg,new THREE.PointsMaterial({map:glowTex,size:.07,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-scene.add(sparks);
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));
 halo.scale.set(9,9,1); halo.position.set(0,.6,-3); scene.add(halo);
 const driftGeo=petalGeo(.13,.16,.3,.3);
@@ -207,6 +202,51 @@ const drift=Array.from({length:26},()=>{
   const m=new THREE.Mesh(driftGeo,roseMats[1]); scene.add(m);
   m.position.set(rnd(-3,3),rnd(-3,3.5),rnd(-1.5,1.5));
   return {m,v:rnd(.1,.3),ph:rnd(0,6)};
+});
+
+/* ---------- butterflies ---------- */
+const shape=(start,curves)=>{const h=new THREE.Shape();h.moveTo(...start);curves.forEach(c=>h.bezierCurveTo(...c));return h};
+const fore=shape([0,.035],[[.07,.2,.23,.31,.33,.27],[.36,.24,.3,.11,.25,.05],[.19,0,.07,0,0,0]]);
+const hind=shape([0,0],[[.1,.02,.23,-.01,.23,-.09],[.24,-.19,.15,-.25,.09,-.22],[.03,-.19,.01,-.08,0,-.03]]);
+function wingTex(h,inner,outer){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const g=c.getContext('2d'), X=x=>x/.36*512, Y=y=>(.32-y)/.58*512;
+  const gr=g.createRadialGradient(X(0),Y(0),10,X(0),Y(0),440);
+  gr.addColorStop(0,'#2a1208'); gr.addColorStop(.28,inner); gr.addColorStop(1,outer);
+  g.fillStyle=gr; g.fillRect(0,0,512,512);
+  const pts=h.getPoints(24);
+  g.strokeStyle='#140a08'; g.lineCap='round';
+  pts.filter((_,i)=>i%5==2).forEach(q=>{ /* veins */
+    g.lineWidth=5; g.beginPath(); g.moveTo(X(0),Y(0));
+    g.quadraticCurveTo(X(q.x*.5),Y(q.y*.35),X(q.x),Y(q.y)); g.stroke();
+  });
+  g.beginPath(); pts.forEach(q=>g.lineTo(X(q.x),Y(q.y))); g.closePath();
+  g.lineWidth=58; g.stroke(); /* dark margin */
+  g.fillStyle='#fff6ea';
+  pts.forEach((q,i)=>{ if(i%2||Math.hypot(q.x,q.y)<.14)return;
+    g.beginPath(); g.arc(X(q.x*.95),Y(q.y*.95),rnd(3,6),0,7); g.fill();
+  });
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
+  t.repeat.set(1/.36,1/.58); t.offset.set(0,.26/.58); return t;
+}
+const species=[['#ff8a1c','#e8540a'],['#3fc4ff','#1546c8'],['#ff9cc8','#d6367f']].map(([a,b])=>
+  [fore,hind].map(h=>({geo:new THREE.ShapeGeometry(h,24),m:new THREE.MeshBasicMaterial({map:wingTex(h,a,b),side:THREE.DoubleSide})})));
+const dark=new THREE.MeshStandardMaterial({color:0x2b1a14,roughness:.8});
+const butterflies=Array.from({length:7},(_,i)=>{
+  const g=new THREE.Group();
+  const part=(r,len,y)=>{const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),dark);o.position.y=y;g.add(o)};
+  part(.016,.11,-.085); part(.021,.04,.02); part(.019,.004,.08);
+  for(const d of [-1,1]){
+    const curve=new THREE.QuadraticBezierCurve3(V(d*.01,.09,0),V(d*.03,.18,.02),V(d*.09,.23,.03));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,.0028,4),dark));
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.008,6,6),dark); tip.position.copy(curve.v2); g.add(tip);
+  }
+  const wings=[1,-1].flatMap(d=>species[i%3].map(({geo,m},j)=>{
+    const side=new THREE.Group(); side.scale.x=d; side.position.z=j?-.004:.004;
+    const w=new THREE.Mesh(geo,m); side.add(w); g.add(side); return {w,lag:j*.35};
+  }));
+  g.scale.setScalar(rnd(.75,1.15)); scene.add(g);
+  return {g,wings,ph:i*2.4,s:rnd(.14,.26),y:-1.4+i*.6,z:rnd(-2.6,-1.2)};
 });
 
 /* ---------- interaction ---------- */
@@ -251,11 +291,11 @@ $('spin').onclick=()=>{spinning=!spinning;label()}; label();
 function resize(){
   const w=innerWidth, h=innerHeight, a=w/h;
   renderer.setSize(w,h); camera.aspect=a;
-  const d=Math.max(2.75/.315,1.9/(.315*a))+.8;
-  camera.position.set(0,.6,d); camera.lookAt(0,0,0);
+  const d=Math.max(3.1/.315,1.9/(.315*a))+.8;
+  camera.position.set(0,.6,d); camera.lookAt(0,-.35,0);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
-  $('name').style.top=(1-V(0,-1.5,0).project(camera).y)/2*h+'px';
+  $('name').style.top=(1-V(0,-2.45,0).project(camera).y)/2*h+'px';
 }
 addEventListener('resize',resize); resize();
 
@@ -284,8 +324,16 @@ renderer.setAnimationLoop(()=>{
     d.m.rotation.set(t*.6+d.ph,t*.4,d.ph);
     if(d.m.position.y<-3)d.m.position.y=3.5;
   });
-  sparks.rotation.y=Math.sin(t*.05)*.3; sparks.position.y=Math.sin(t*.3)*.15;
-  sparks.material.opacity=.7+Math.sin(t*2)*.2;
+  const spread=Math.min(4.6,3.4*camera.aspect+.7);
+  for(const b of butterflies){
+    const a=t*b.s+b.ph;
+    const x=Math.sin(a)*spread+Math.sin(a*5.3)*.22, y=b.y+Math.sin(a*2.3)*.55+Math.sin(t*3.1+b.ph)*.08;
+    const dx=x-b.g.position.x, dy=y-b.g.position.y;
+    b.g.position.set(x,y,b.z);
+    b.g.rotation.set(-.6,Math.sin(a*3)*.35,THREE.MathUtils.clamp(-dx*55,-1,1)+dy*4);
+    const beat=.65+.35*Math.sin(t*1.3+b.ph); /* flutter, then glide */
+    b.wings.forEach(({w,lag})=>w.rotation.y=-(.35+Math.sin(t*13+b.ph-lag)*.95*beat));
+  }
   renderer.render(scene,camera);
 });
 </script>
